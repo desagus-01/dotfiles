@@ -37,6 +37,12 @@
         "{{ .chezmoi.homeDir }}/.local/share/nvim/mason/bin/lua-language-server"
       ],
       "enabled": false
+    },
+    "super-productivity": {
+      "url": "http://127.0.0.1:3876/mcp",
+      "headers": {
+        "Authorization": "Bearer ${SP_ASSISTANT_KEY}"
+      }
     }
   }
 }

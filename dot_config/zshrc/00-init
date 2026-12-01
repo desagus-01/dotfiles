@@ -4,6 +4,11 @@
 export EDITOR=nvim
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 
+# Keep the Super Productivity MCP key outside chezmoi and shell history.
+if [[ -r "$HOME/.config/super-productivity/pi-mcp-key" ]]; then
+  export SP_ASSISTANT_KEY="$(< "$HOME/.config/super-productivity/pi-mcp-key")"
+fi
+
 # Functions
 gacp() {
   git add .
