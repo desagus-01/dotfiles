@@ -165,6 +165,7 @@ hl.bind(
 )
 hl.bind(globals.main_mod .. " + Print", sh(HYPRSCRIPTS .. "/screenshot.sh"), { description = "Take screenshot" })
 hl.bind(globals.main_mod .. " + SHIFT + S", sh(HYPRSCRIPTS .. "/screenshot.sh"), { description = "Take screenshot" })
+hl.bind(globals.main_mod .. " + ALT + S", sh("grimblast --notify copy area"), { description = "Copy selected region to clipboard" })
 hl.bind(
 	globals.main_mod .. " + CTRL + Q",
 	sh(home .. "/.config/ml4w/scripts/wlogout.sh"),
