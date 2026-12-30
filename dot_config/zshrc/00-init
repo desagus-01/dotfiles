@@ -79,6 +79,8 @@ chupd() {
   exit
 }
 
-#Fastfetch
- fastfetch --config examples/13
+# Keep command output clean when the shell isn't displaying a terminal.
+if [[ -t 1 ]] && (( $+commands[fastfetch] )); then
+  fastfetch --config examples/13
+fi
 

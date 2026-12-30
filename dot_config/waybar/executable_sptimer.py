@@ -8,6 +8,7 @@ import math
 import os
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -68,7 +69,7 @@ def format_duration(seconds: int) -> str:
 
 
 def waybar_output(text: str = "", tooltip: str = "No task being tracked", css_class: str = "idle") -> None:
-    print(json.dumps({"text": text, "tooltip": tooltip, "class": css_class}, ensure_ascii=False))
+    print(json.dumps({"text": text, "tooltip": tooltip, "class": css_class}, ensure_ascii=False), flush=True)
 
 
 def main() -> None:
@@ -129,3 +130,7 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+    if "--watch" in sys.argv:
+        while True:
+            time.sleep(1)
+            main()

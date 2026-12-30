@@ -16,9 +16,9 @@
 
   // Current Super Productivity task and remaining estimate
   "custom/sptimer": {
-    "exec": "python3 ~/.config/waybar/sptimer.py",
+    "exec": "python3 ~/.config/waybar/sptimer.py --watch",
     "return-type": "json",
-    "interval": 1,
+    "restart-interval": 5,
     "format": "{}",
     "escape": true,
     "tooltip": true,

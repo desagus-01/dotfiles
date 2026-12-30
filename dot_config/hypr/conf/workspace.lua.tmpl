@@ -70,12 +70,7 @@ end
 utils.signal_waybar_layout_module()
 
 local function refresh_monitor_setup()
-	-- Give Hyprland time to finish updating its monitor list, then rebuild the
-	-- six-workspace laptop or eight-workspace docked configuration and restart
-	-- Waybar with the matching output set.
-	-- `hyprctl reload` is intentionally first so hot-plugged monitors immediately
-	-- pick up the left/right placement and workspace numbering.
-	hl.exec_cmd("sh -c 'sleep 1; hyprctl reload; sleep 1; ~/.config/hypr/scripts/monitor_setup.sh' &")
+	hl.exec_cmd("~/.config/hypr/scripts/monitor_setup.sh --hotplug")
 end
 
 hl.on("monitor.added", refresh_monitor_setup)

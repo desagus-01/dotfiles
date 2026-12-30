@@ -18,7 +18,7 @@ function M.write_layout_state(workspace_id, layout)
 end
 
 function M.signal_waybar_layout_module()
-	os.execute("pkill -RTMIN+8 waybar")
+	hl.exec_cmd("pkill -RTMIN+8 -x waybar")
 end
 
 return M

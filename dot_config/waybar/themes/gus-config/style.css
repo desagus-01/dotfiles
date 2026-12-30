@@ -513,7 +513,8 @@ window#waybar.empty #window {
     animation-name: blink;
     animation-duration: 0.5s;
     animation-timing-function: linear;
-    animation-iteration-count: infinite;
+    /* Three blinks over three seconds, then stay red. */
+    animation-iteration-count: 6;
     animation-direction: alternate;
 }
 

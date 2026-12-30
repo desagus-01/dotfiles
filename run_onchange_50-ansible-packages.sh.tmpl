@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# vars-packages.yml checksum:
-# {{ include "dot_config/ansible/vars-packages.yml" | sha256sum }}
-
-ANSIBLE_DIR="${HOME}/.config/ansible"
-
-cd "${ANSIBLE_DIR}"
-ansible-playbook packages.yml -K -vv
+# Disabled: ansible package apply is now run manually when needed.
+exit 0

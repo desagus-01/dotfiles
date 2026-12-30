@@ -2,7 +2,15 @@
 # -----------------------------------------------------
 # Set-up FZF key bindings (CTRL R for fuzzy history finder)
 # -----------------------------------------------------
-source <(fzf --zsh)
+if [[ -t 0 ]] && (( $+commands[fzf] )); then
+  # CachyOS ships these scripts, so no need to launch fzf at startup.
+  if [[ -r /usr/share/fzf/key-bindings.zsh && -r /usr/share/fzf/completion.zsh ]]; then
+    source /usr/share/fzf/key-bindings.zsh
+    source /usr/share/fzf/completion.zsh
+  else
+    source <(fzf --zsh)
+  fi
+fi
 
 # zsh history
 HISTFILE=~/.zsh_history

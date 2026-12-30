@@ -16,24 +16,39 @@ external_connected() {
 }
 
 write_runtime_workspace_config() {
-    mkdir -p "$(dirname "$workspace_runtime")"
-
     if external_connected; then
         # Docked: match the PC style and show workspace numbers on Waybar.
         sed '0,/"format": "{windows}",/s//"format": "{name}: {windows}",/' \
-            "$workspace_source" >"$workspace_runtime"
+            "$workspace_source" >"$1"
     else
         # Laptop only: keep the workspace icons/windows without numeric labels.
-        cp "$workspace_source" "$workspace_runtime"
+        cp "$workspace_source" "$1"
     fi
 }
 
-# Reload Waybar after Hyprland has applied a monitor hot-plug change.  Waybar
-# creates one instance per enabled output, so the same configuration works for
-# both the laptop-only and docked arrangements.
-write_runtime_workspace_config
-pkill -x waybar 2>/dev/null || true
-sleep 0.2
+mkdir -p "$(dirname "$workspace_runtime")"
+
+# Serialize monitor events and skip repeats with the same workspace format.
+exec 9>"$workspace_runtime.lock"
+flock 9
+if [[ ${1:-} == --hotplug ]]; then
+    sleep 0.2
+    write_runtime_workspace_config "$workspace_runtime.new"
+    if cmp -s "$workspace_runtime.new" "$workspace_runtime"; then
+        rm -f "$workspace_runtime.new"
+        exit 0
+    fi
+    # Rebuild the laptop's workspace rules only when docking changes.
+    hyprctl reload
+    mv "$workspace_runtime.new" "$workspace_runtime"
+else
+    write_runtime_workspace_config "$workspace_runtime"
+fi
+
+if pkill -x waybar; then
+    sleep 0.2
+fi
+exec 9>&-
 exec waybar \
     -c "$HOME/.config/waybar/themes/gus-config/config" \
     -s "$HOME/.config/waybar/themes/gus-config/colored/style.css"
