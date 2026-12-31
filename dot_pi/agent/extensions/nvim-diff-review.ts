@@ -1,5 +1,5 @@
 /**
- * Route Pi `edit`/`write` tool calls through pi.nvim's pre-apply diff review.
+ * Set PI_DIFF_REVIEW=1 to opt into interactive pre-apply review.
  * In Pi's own terminal UI, the ordinary Accept/Reject selector is used.
  * Shell commands are deliberately not intercepted; instructions ask Pi to use
  * edit/write for source changes and reserve bash for inspection and checks.
@@ -33,6 +33,8 @@ export default function (pi: ExtensionAPI) {
     if (!ctx.hasUI) {
       return { block: true, reason: `[rejected] No UI available to review ${event.toolName}` };
     }
+
+    if (process.env.PI_DIFF_REVIEW !== '1') return undefined;
 
     const title = JSON.stringify({
       prompt: `${event.toolName}: ${path}`,

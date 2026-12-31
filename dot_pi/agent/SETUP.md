@@ -1,12 +1,26 @@
 # Pi coding-agent setup (CachyOS / Hyprland / Ghostty / Neovim)
 
-Current terminal configuration: Pi 1.10.0. Installation notes and verification results below are historical unless stated otherwise.
+Current terminal configuration: Pi 1.12.0. Installation notes and verification results below are historical unless stated otherwise.
 
 ## Recommendation and choices
 
 Use Pi's native terminal UI for standalone work and **alex35mil/pi.nvim** for the editor: it speaks Pi's native JSONL RPC, gives a Neovim chat/session/model UI, and can review proposed `edit`/`write` changes before applying them. Keep CodeCompanion for the workflows you already use there. Pi itself exposes RPC, not ACP, but community `pi-acp` bridges do exist. I inspected both the published `svkozak/pi-acp` bridge and the newer unpublished `regadas/pi-acp` fork; they translate ACP clients (including CodeCompanion) to Pi RPC rather than being built-in Pi/CodeCompanion adapters. I did not add this extra bridge: pi.nvim uses Pi's protocol directly, is better integrated for Pi-specific model/session/context/image/review controls, and avoids another independently versioned process/protocol layer. If you specifically prefer CodeCompanion's chat buffer, a separate Pi ACP adapter remains a viable optional alternative. `carderne/pi-nvim` is a lighter Unix-socket/message bridge, but lacks pi.nvim's integrated history/status, model/thinking controls, image attachments, and pre-apply diff UI.
 
-New sessions default to GitHub Copilot GPT-6.1 Terra with medium thinking. Ctrl+P cycles through Copilot GPT-6.1 Terra (everyday work), GPT-6 Luna (quick tasks) and GPT-5.3 Codex (focused engineering). See [GitHub’s comparison](https://docs.github.com/en/copilot/reference/ai-models/model-comparison). Check the selected provider before sending: access, billing and quotas differ. Resumed sessions may restore a different model.
+### Choosing a model
+
+New sessions start on **GPT-6.3 Astra, low**. Use Ctrl+P to cycle or `/model` to jump directly. Choose one model per task; Pi doesn't balance quotas automatically. Resumed sessions can restore earlier choices.
+
+| Task | ChatGPT | Anthropic |
+| --- | --- | --- |
+| Small edits, extraction, commit messages | GPT-6 Luna | Claude Haiku 5.5 |
+| Implementation, tests, routine debugging | GPT-6.3 Astra (or GPT-6.2 Sol to conserve Astra usage) | Claude Sonnet 5.6 for long-context refactoring and review |
+| Cross-service bugs or difficult design decisions | GPT-6.3 Astra | Claude Opus 5.6, especially for visual work |
+
+Astra, Luna and Haiku start at low effort; Sonnet, Opus and Sol start at medium. Use `/thinking` to raise Astra to medium for stubborn bugs or high for complex reasoning. For a stubborn bug, pass the failing test, relevant diff and ruled-out causes to one stronger model instead of repeating the entire investigation. Use `/handoff` before changing providers on long tasks; start fresh for unrelated work. Switching can lose prompt-cache reuse. Cache warming runs only during active work.
+
+Check the footer and `/session` before a task change. The context thresholds in `AGENTS.md` are advisory; Pi's native automatic compaction remains enabled. After two weeks of Claude use, compare calls, cache reads, output and retries per similar completed turn, not just token prices.
+
+Pi Ask's `/answer` prefers Luna, then Haiku if Luna isn't available in scope. Use `/session` to compare usage on similar tasks and check each account's limits separately. Model availability varies by plan. See [OpenAI's model selection guide](https://developers.openai.com/codex/model-selection.md) and [Anthropic's Sonnet and Opus comparison](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6).
 
 ## Everyday terminal workflow
 
@@ -19,11 +33,11 @@ New sessions default to GitHub Copilot GPT-6.1 Terra with medium thinking. Ctrl+
 
 ## What is installed
 
-- Pi **1.10.0** managed install (`~/.pi/agent/bin/pi`, exposed as `pi`). Auth is already configured for OpenAI and GitHub Copilot; credential files are intentionally not copied or documented here.
+- Pi **1.12.0** managed install (`~/.pi/agent/bin/pi`, exposed as `pi`). Auth is already configured for ChatGPT (`openai`) and Claude (`anthropic`); credential files are intentionally not copied or documented here.
 - Global instructions: `~/.pi/agent/AGENTS.md`.
-- Pi settings: `~/.pi/agent/settings.json`: Copilot GPT-6.1 Terra default; medium thinking; useful built-in `grep`, `find`, and `ls` enabled along with read/bash/edit/write; Copilot-only cycling; project trust stays `ask`.
+- Pi settings: `~/.pi/agent/settings.json`: model choices above; built-in `grep`, `find`, and `ls` enabled along with read/bash/edit/write; project trust stays `ask`.
 - Official Pi **plan-mode** example, copied from the installed Pi 1.0.0 distribution: `~/.pi/agent/extensions/plan-mode/` (`/plan`, `/todos`, optional `--plan`).
-- Neovim-compatible pre-apply diff-review extension: `~/.pi/agent/extensions/nvim-diff-review.ts`. File `edit`/`write` calls open pi.nvim's two-pane proposal review; accept/reject there. In Pi's terminal TUI it uses the ordinary accept/reject selector. This does **not** intercept shell commands, so the global instructions tell Pi to use file tools for source changes and reserve bash for inspection/tests. Pi is not a sandbox or a complete permission boundary. Verified 2026-10-03: Pi 1.0.0 auto-loads this user extension from `~/.pi/agent/extensions/`; `pi config` lists it enabled; a disposable headless Neovim diff-review accepted an edit and wrote the proposed file; and a direct extension harness confirmed native-TUI `Accept` returns control to the built-in tool while pi.nvim JSON accept blocks the tool to avoid double-writing.
+- Neovim-compatible pre-apply diff-review extension: `~/.pi/agent/extensions/nvim-diff-review.ts`. Interactive `edit`/`write` calls apply directly by default. Launch with `PI_DIFF_REVIEW=1 nvim` or `PI_DIFF_REVIEW=1 pi` to restore the two-pane review or terminal selector. Calls without a UI remain blocked. This does **not** intercept shell commands, so the global instructions tell Pi to use file tools for source changes and reserve bash for inspection/tests. Pi is not a sandbox or a complete permission boundary. Verified 2026-10-03: Pi 1.0.0 auto-loads this user extension from `~/.pi/agent/extensions/`; `pi config` lists it enabled; a disposable headless Neovim diff-review accepted an edit and wrote the proposed file; and a direct extension harness confirmed native-TUI `Accept` returns control to the built-in tool while pi.nvim JSON accept blocks the tool to avoid double-writing.
 - Dedicated code review extension: `~/.pi/agent/extensions/review.ts` from `mitsuhiko/agent-stuff` 1.6.0. Use `/review uncommitted`, `/review branch main`, `/review commit <sha>`, or `/review folder <paths>`; `/end-review` returns from the review branch and can hand off findings. Local reviews need no GitHub auth; `/review pr` uses `gh` and currently needs GitHub re-authentication.
 - Wayland desktop notification extension: `~/.pi/agent/extensions/desktop-notify.ts`; uses `notify-send` only for settled native-TUI turns. It avoids writing OSC notification bytes to stdout, which would corrupt RPC JSONL for editor clients. Neovim has its own completion notification.
 - `/discuss` planning prompt: `~/.pi/agent/prompts/discuss.md`, adapted from mitsuhiko/agent-stuff; it investigates first and does not implement until asked.
@@ -94,7 +108,7 @@ The agent sees your unsaved work only if you explicitly provide it. The prompt e
 
 ## Historical verification and limitations (Pi 1.0.0)
 
-Passed: Pi 1.0.0 and settings/MCP JSON validation; both existing providers report ready; live GitHub Copilot `gpt-5.3-codex` request returned `MODEL_OK`; Context7 connected with two tools; Pi RPC `get_commands` confirmed `/plan`, `/discuss`, `/review`, `/end-review`, and `/skill:playwright-cli` are loaded; headless Neovim loaded `require('pi')`, registered the mappings/commands, and set `autoread`; invoking the new hide/open mappings hid and reopened Pi while preserving the exact same session and live RPC process; pi.nvim inserted both a current-file `@probe.py` and selected-line `@probe.py#L1-2` reference into its prompt without sending a request; its RPC process started, answered initial state, and stopped cleanly; direct Pi RPC `get_state` returned the expected `openai/gpt-5.5` default; pi.nvim is installed at its pinned commit.
+Passed: Pi 1.0.0 and settings/MCP JSON validation; Context7 connected with two tools; Pi RPC `get_commands` confirmed `/plan`, `/discuss`, `/review`, `/end-review`, and `/skill:playwright-cli` are loaded; headless Neovim loaded `require('pi')`, registered the mappings/commands, and set `autoread`; invoking the new hide/open mappings hid and reopened Pi while preserving the exact same session and live RPC process; pi.nvim inserted both a current-file `@probe.py` and selected-line `@probe.py#L1-2` reference into its prompt without sending a request; its RPC process started, answered initial state, and stopped cleanly; direct Pi RPC `get_state` returned the expected `openai/gpt-5.5` default; pi.nvim is installed at its pinned commit.
 
 The disposable Python counter task reproduced two failing unit tests, corrected the subtraction bug, passed both tests and `py_compile`, and passed `git diff --check`. The browser test served a local page in Playwright Firefox: its initial button click produced a `ReferenceError`, the console identified the undefined name, the fix made the counter increment to `1`, and a second console check had zero errors; a screenshot was captured and inspected. The disposable project, browser session, and generated test files were removed.
 

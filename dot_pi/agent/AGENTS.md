@@ -15,6 +15,11 @@
 - When a question depends on a library, framework, API, or tool, identify the version actually installed or declared in the project and consult documentation for that version. Prefer official documentation/source; use current web research when relevant, and distinguish verified facts from inference. Include links for material research claims.
 - Do not invent APIs, test results, or browser observations. Report commands/checks actually run, their results, and any blocked or unverified items. Keep the final report concise and explicit about limitations.
 
+## Context management
+- Read targeted ranges and filter large outputs. Reuse recent results unless files changed; keep exact errors and verification evidence.
+- When context usage is known, reassess scope around 80K tokens. At 120K, suggest `/handoff` before changing tasks; at 150K, suggest `/compact` or a fresh session at a natural boundary. Above 200K, continue only if the current task needs that history.
+- These are guidelines, not automatic triggers. Avoid switching models or rebuilding a useful cached context mid-task. Preserve decisions, open questions, changed paths and test results in handoffs.
+
 ## Autonomy
 - Investigate first. Proceed with clear, reversible work; state reasonable assumptions instead of asking about routine inspection, implementation details or verification.
 - Ask before destructive actions or significant architecture changes, and when missing requirements materially affect the result. Use pi-ask for one to three focused choices when useful.
