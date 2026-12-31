@@ -17,8 +17,8 @@
 
 ## Context management
 - Read targeted ranges and filter large outputs. Reuse recent results unless files changed; keep exact errors and verification evidence.
-- When context usage is known, reassess scope around 80K tokens. At 120K, suggest `/handoff` before changing tasks; at 150K, suggest `/compact` or a fresh session at a natural boundary. Above 200K, continue only if the current task needs that history.
-- These are guidelines, not automatic triggers. Avoid switching models or rebuilding a useful cached context mid-task. Preserve decisions, open questions, changed paths and test results in handoffs.
+- `billion-context` manages long sessions, so don't suggest `/compact`. Suggest a fresh session for unrelated work.
+- Avoid switching models mid-task. Preserve decisions, open questions, changed paths and test results in handoffs.
 
 ## Autonomy
 - Investigate first. Proceed with clear, reversible work; state reasonable assumptions instead of asking about routine inspection, implementation details or verification.

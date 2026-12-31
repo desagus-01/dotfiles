@@ -8,19 +8,21 @@ Use Pi's native terminal UI for standalone work and **alex35mil/pi.nvim** for th
 
 ### Choosing a model
 
-New sessions start on **GPT-6.3 Astra, low**. Use Ctrl+P to cycle or `/model` to jump directly. Choose one model per task; Pi doesn't balance quotas automatically. Resumed sessions can restore earlier choices.
+New sessions start on **GPT-6.3 Astra, low**. Use Ctrl+P to cycle or `/model` to jump directly. Resumed sessions can restore earlier choices.
 
-| Task | ChatGPT | Anthropic |
-| --- | --- | --- |
-| Small edits, extraction, commit messages | GPT-6 Luna | Claude Haiku 5.5 |
-| Implementation, tests, routine debugging | GPT-6.3 Astra (or GPT-6.2 Sol to conserve Astra usage) | Claude Sonnet 5.6 for long-context refactoring and review |
-| Cross-service bugs or difficult design decisions | GPT-6.3 Astra | Claude Opus 5.6, especially for visual work |
+| Task | Model |
+| --- | --- |
+| Small edits, extraction, commit messages | GPT-6 Luna |
+| Implementation, tests, debugging, design | GPT-6.3 Astra |
+| Conserving Astra usage | GPT-6.2 Sol |
 
-Astra, Luna and Haiku start at low effort; Sonnet, Opus and Sol start at medium. Use `/thinking` to raise Astra to medium for stubborn bugs or high for complex reasoning. For a stubborn bug, pass the failing test, relevant diff and ruled-out causes to one stronger model instead of repeating the entire investigation. Use `/handoff` before changing providers on long tasks; start fresh for unrelated work. Switching can lose prompt-cache reuse. Cache warming runs only during active work.
+Astra and Luna start at low effort, Sol at medium. Use `/thinking` to raise Astra to medium for stubborn bugs or high for complex reasoning.
 
-Check the footer and `/session` before a task change. The context thresholds in `AGENTS.md` are advisory; Pi's native automatic compaction remains enabled. After two weeks of Claude use, compare calls, cache reads, output and retries per similar completed turn, not just token prices.
+`billion-context` compresses long sessions automatically; ask for "context status" to check it. Start fresh for unrelated work.
 
-Pi Ask's `/answer` prefers Luna, then Haiku if Luna isn't available in scope. Use `/session` to compare usage on similar tasks and check each account's limits separately. Model availability varies by plan. See [OpenAI's model selection guide](https://developers.openai.com/codex/model-selection.md) and [Anthropic's Sonnet and Opus comparison](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6).
+Claude is not configured in Pi: subscription logins there are billed per token as extra usage, not against the Claude plan. Use Claude Code for Claude.
+
+Pi Ask's `/answer` uses Luna. Check account limits separately with each provider. See [OpenAI's model selection guide](https://developers.openai.com/codex/model-selection.md).
 
 ## Everyday terminal workflow
 
@@ -33,7 +35,7 @@ Pi Ask's `/answer` prefers Luna, then Haiku if Luna isn't available in scope. Us
 
 ## What is installed
 
-- Pi **1.12.0** managed install (`~/.pi/agent/bin/pi`, exposed as `pi`). Auth is already configured for ChatGPT (`openai`) and Claude (`anthropic`); credential files are intentionally not copied or documented here.
+- Pi **1.12.0** managed install (`~/.pi/agent/bin/pi`, exposed as `pi`). Auth is already configured for ChatGPT (`openai`); credential files are intentionally not copied or documented here.
 - Global instructions: `~/.pi/agent/AGENTS.md`.
 - Pi settings: `~/.pi/agent/settings.json`: model choices above; built-in `grep`, `find`, and `ls` enabled along with read/bash/edit/write; project trust stays `ask`.
 - Official Pi **plan-mode** example, copied from the installed Pi 1.0.0 distribution: `~/.pi/agent/extensions/plan-mode/` (`/plan`, `/todos`, optional `--plan`).
